@@ -8,6 +8,7 @@ from urllib.parse import quote
 from malloryapi._types import PaginatedResponse
 from malloryapi.resources._base import (
     AsyncResource,
+    IntelScope,
     SyncResource,
     TrendingPeriod,
     _parse_paginated,
@@ -62,8 +63,10 @@ class Vulnerabilities(SyncResource):
         )
         return _parse_paginated(data)
 
-    def get(self, identifier: str) -> dict[str, Any]:
-        return self._get(identifier)
+    def get(
+        self, identifier: str, *, scope: IntelScope | None = None
+    ) -> dict[str, Any]:
+        return self._get(identifier, params={"scope": scope})
 
     def epss_history(
         self,
@@ -212,8 +215,10 @@ class AsyncVulnerabilities(AsyncResource):
         )
         return _parse_paginated(data)
 
-    async def get(self, identifier: str) -> dict[str, Any]:
-        return await self._get(identifier)
+    async def get(
+        self, identifier: str, *, scope: IntelScope | None = None
+    ) -> dict[str, Any]:
+        return await self._get(identifier, params={"scope": scope})
 
     async def epss_history(
         self,

@@ -6,7 +6,12 @@ from typing import Any
 from urllib.parse import quote
 
 from malloryapi._types import PaginatedResponse
-from malloryapi.resources._base import AsyncResource, SyncResource, _parse_paginated
+from malloryapi.resources._base import (
+    AsyncResource,
+    IntelScope,
+    SyncResource,
+    _parse_paginated,
+)
 
 
 class Detections(SyncResource):
@@ -26,8 +31,10 @@ class Detections(SyncResource):
             sort=sort, order=order, **kwargs,
         )
 
-    def get(self, identifier: str) -> dict[str, Any]:
-        return self._get(identifier)
+    def get(
+        self, identifier: str, *, scope: IntelScope | None = None
+    ) -> dict[str, Any]:
+        return self._get(identifier, params={"scope": scope})
 
     def revisions(
         self,
@@ -35,9 +42,12 @@ class Detections(SyncResource):
         *,
         offset: int = 0,
         limit: int = 100,
+        scope: IntelScope | None = None,
     ) -> PaginatedResponse:
         data = self._sub(
-            identifier, "revisions", params={"offset": offset, "limit": limit}
+            identifier,
+            "revisions",
+            params={"offset": offset, "limit": limit, "scope": scope},
         )
         return _parse_paginated(data)
 
@@ -46,19 +56,25 @@ class Detections(SyncResource):
         identifier: str,
         *,
         revision_uuid: str | None = None,
+        scope: IntelScope | None = None,
     ) -> dict[str, Any]:
-        return self._sub(identifier, "content", params={"revision_uuid": revision_uuid})
+        return self._sub(
+            identifier,
+            "content",
+            params={"revision_uuid": revision_uuid, "scope": scope},
+        )
 
     def download(
         self,
         identifier: str,
         *,
         revision_uuid: str | None = None,
+        scope: IntelScope | None = None,
     ) -> bytes:
         """Return the revision ZIP archive as bytes."""
         return self._http.get_bytes(
             f"{self._path}/{quote(identifier, safe='')}/download",
-            params={"revision_uuid": revision_uuid},
+            params={"revision_uuid": revision_uuid, "scope": scope},
         )
 
 
@@ -79,8 +95,10 @@ class AsyncDetections(AsyncResource):
             sort=sort, order=order, **kwargs,
         )
 
-    async def get(self, identifier: str) -> dict[str, Any]:
-        return await self._get(identifier)
+    async def get(
+        self, identifier: str, *, scope: IntelScope | None = None
+    ) -> dict[str, Any]:
+        return await self._get(identifier, params={"scope": scope})
 
     async def revisions(
         self,
@@ -88,9 +106,12 @@ class AsyncDetections(AsyncResource):
         *,
         offset: int = 0,
         limit: int = 100,
+        scope: IntelScope | None = None,
     ) -> PaginatedResponse:
         data = await self._sub(
-            identifier, "revisions", params={"offset": offset, "limit": limit}
+            identifier,
+            "revisions",
+            params={"offset": offset, "limit": limit, "scope": scope},
         )
         return _parse_paginated(data)
 
@@ -99,9 +120,12 @@ class AsyncDetections(AsyncResource):
         identifier: str,
         *,
         revision_uuid: str | None = None,
+        scope: IntelScope | None = None,
     ) -> dict[str, Any]:
         return await self._sub(
-            identifier, "content", params={"revision_uuid": revision_uuid}
+            identifier,
+            "content",
+            params={"revision_uuid": revision_uuid, "scope": scope},
         )
 
     async def download(
@@ -109,9 +133,10 @@ class AsyncDetections(AsyncResource):
         identifier: str,
         *,
         revision_uuid: str | None = None,
+        scope: IntelScope | None = None,
     ) -> bytes:
         """Return the revision ZIP archive as bytes."""
         return await self._http.get_bytes(
             f"{self._path}/{quote(identifier, safe='')}/download",
-            params={"revision_uuid": revision_uuid},
+            params={"revision_uuid": revision_uuid, "scope": scope},
         )

@@ -8,6 +8,7 @@ from urllib.parse import quote
 from malloryapi._types import InferenceResponse, PaginatedResponse
 from malloryapi.resources._base import (
     AsyncResource,
+    IntelScope,
     SyncResource,
     _parse_inference,
 )
@@ -32,21 +33,25 @@ class VulnerableConfigurations(SyncResource):
             **kwargs,
         )
 
-    def get(self, identifier: str) -> dict[str, Any]:
-        return self._get(identifier)
+    def get(
+        self, identifier: str, *, scope: IntelScope | None = None
+    ) -> dict[str, Any]:
+        return self._get(identifier, params={"scope": scope})
 
     def by_configuration(
-        self, configuration_uuid: str
+        self, configuration_uuid: str, *, scope: IntelScope | None = None
     ) -> dict[str, Any]:
         return self._http.get(
-            f"{self._path}/by-configuration/{quote(configuration_uuid, safe='')}"
+            f"{self._path}/by-configuration/{quote(configuration_uuid, safe='')}",
+            params={"scope": scope},
         )
 
     def by_vulnerability(
-        self, vulnerability_uuid: str
+        self, vulnerability_uuid: str, *, scope: IntelScope | None = None
     ) -> dict[str, Any]:
         return self._http.get(
-            f"{self._path}/by-vulnerability/{quote(vulnerability_uuid, safe='')}"
+            f"{self._path}/by-vulnerability/{quote(vulnerability_uuid, safe='')}",
+            params={"scope": scope},
         )
 
     def search(
@@ -78,21 +83,25 @@ class AsyncVulnerableConfigurations(AsyncResource):
             **kwargs,
         )
 
-    async def get(self, identifier: str) -> dict[str, Any]:
-        return await self._get(identifier)
+    async def get(
+        self, identifier: str, *, scope: IntelScope | None = None
+    ) -> dict[str, Any]:
+        return await self._get(identifier, params={"scope": scope})
 
     async def by_configuration(
-        self, configuration_uuid: str
+        self, configuration_uuid: str, *, scope: IntelScope | None = None
     ) -> dict[str, Any]:
         return await self._http.get(
-            f"{self._path}/by-configuration/{quote(configuration_uuid, safe='')}"
+            f"{self._path}/by-configuration/{quote(configuration_uuid, safe='')}",
+            params={"scope": scope},
         )
 
     async def by_vulnerability(
-        self, vulnerability_uuid: str
+        self, vulnerability_uuid: str, *, scope: IntelScope | None = None
     ) -> dict[str, Any]:
         return await self._http.get(
-            f"{self._path}/by-vulnerability/{quote(vulnerability_uuid, safe='')}"
+            f"{self._path}/by-vulnerability/{quote(vulnerability_uuid, safe='')}",
+            params={"scope": scope},
         )
 
     async def search(
