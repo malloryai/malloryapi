@@ -8,6 +8,7 @@ from urllib.parse import quote
 from malloryapi._types import PaginatedResponse
 from malloryapi.resources._base import (
     AsyncResource,
+    IntelScope,
     SyncResource,
     TrendingPeriod,
     _parse_paginated,
@@ -63,8 +64,35 @@ class Products(SyncResource):
             },
         )
 
-    def get(self, identifier: str) -> dict[str, Any]:
-        return self._get(identifier)
+    def get(
+        self, identifier: str, *, scope: IntelScope | None = None
+    ) -> dict[str, Any]:
+        return self._get(identifier, params={"scope": scope})
+
+    def resolve(self, data: dict[str, Any]) -> dict[str, Any]:
+        return self._post(f"{self._path}/resolve", json=data)
+
+    def configurations(
+        self,
+        identifier: str,
+        *,
+        affected_only: bool | None = None,
+        offset: int = 0,
+        limit: int = 100,
+        scope: IntelScope | None = None,
+    ) -> PaginatedResponse:
+        return _parse_paginated(
+            self._sub(
+                identifier,
+                "configurations",
+                params={
+                    "affected_only": affected_only,
+                    "offset": offset,
+                    "limit": limit,
+                    "scope": scope,
+                },
+            )
+        )
 
     def export(
         self,
@@ -174,8 +202,35 @@ class AsyncProducts(AsyncResource):
             },
         )
 
-    async def get(self, identifier: str) -> dict[str, Any]:
-        return await self._get(identifier)
+    async def get(
+        self, identifier: str, *, scope: IntelScope | None = None
+    ) -> dict[str, Any]:
+        return await self._get(identifier, params={"scope": scope})
+
+    async def resolve(self, data: dict[str, Any]) -> dict[str, Any]:
+        return await self._post(f"{self._path}/resolve", json=data)
+
+    async def configurations(
+        self,
+        identifier: str,
+        *,
+        affected_only: bool | None = None,
+        offset: int = 0,
+        limit: int = 100,
+        scope: IntelScope | None = None,
+    ) -> PaginatedResponse:
+        return _parse_paginated(
+            await self._sub(
+                identifier,
+                "configurations",
+                params={
+                    "affected_only": affected_only,
+                    "offset": offset,
+                    "limit": limit,
+                    "scope": scope,
+                },
+            )
+        )
 
     async def export(
         self,

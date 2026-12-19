@@ -7,6 +7,7 @@ from typing import Any
 from malloryapi._types import PaginatedResponse
 from malloryapi.resources._base import (
     AsyncResource,
+    IntelScope,
     SyncResource,
     _parse_paginated,
 )
@@ -47,8 +48,13 @@ class Packages(SyncResource):
                     "compromise_offset": compromise_offset, "limit": limit},
         )
 
-    def get(self, identifier: str) -> dict[str, Any]:
-        return self._get(identifier)
+    def get(
+        self, identifier: str, *, scope: IntelScope | None = None
+    ) -> dict[str, Any]:
+        return self._get(identifier, params={"scope": scope})
+
+    def openssf_license(self) -> dict[str, Any]:
+        return self._http.get(f"{self._path}/openssf-license")
 
     def compromises(
         self,
@@ -153,8 +159,13 @@ class AsyncPackages(AsyncResource):
                     "compromise_offset": compromise_offset, "limit": limit},
         )
 
-    async def get(self, identifier: str) -> dict[str, Any]:
-        return await self._get(identifier)
+    async def get(
+        self, identifier: str, *, scope: IntelScope | None = None
+    ) -> dict[str, Any]:
+        return await self._get(identifier, params={"scope": scope})
+
+    async def openssf_license(self) -> dict[str, Any]:
+        return await self._http.get(f"{self._path}/openssf-license")
 
     async def compromises(
         self,
