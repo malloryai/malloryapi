@@ -8,6 +8,7 @@ from urllib.parse import quote
 from malloryapi._types import PaginatedResponse
 from malloryapi.resources._base import (
     AsyncResource,
+    IntelScope,
     SyncResource,
     TrendingPeriod,
     _parse_paginated,
@@ -41,8 +42,10 @@ class Organizations(SyncResource):
     ) -> PaginatedResponse:
         return self.list(sort=f"trending_{period}", **kwargs)
 
-    def get(self, identifier: str) -> dict[str, Any]:
-        return self._get(identifier)
+    def get(
+        self, identifier: str, *, scope: IntelScope | None = None
+    ) -> dict[str, Any]:
+        return self._get(identifier, params={"scope": scope})
 
     def export(
         self,
@@ -126,8 +129,10 @@ class AsyncOrganizations(AsyncResource):
     ) -> PaginatedResponse:
         return await self.list(sort=f"trending_{period}", **kwargs)
 
-    async def get(self, identifier: str) -> dict[str, Any]:
-        return await self._get(identifier)
+    async def get(
+        self, identifier: str, *, scope: IntelScope | None = None
+    ) -> dict[str, Any]:
+        return await self._get(identifier, params={"scope": scope})
 
     async def export(
         self,

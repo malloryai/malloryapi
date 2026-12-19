@@ -5,7 +5,11 @@ from __future__ import annotations
 from typing import Any
 
 from malloryapi._types import PaginatedResponse
-from malloryapi.resources._base import AsyncResource, SyncResource
+from malloryapi.resources._base import (
+    AsyncResource,
+    IntelScope,
+    SyncResource,
+)
 
 
 class Breaches(SyncResource):
@@ -25,8 +29,10 @@ class Breaches(SyncResource):
             sort=sort, order=order, **kwargs,
         )
 
-    def get(self, identifier: str) -> dict[str, Any]:
-        return self._get(identifier)
+    def get(
+        self, identifier: str, *, scope: IntelScope | None = None
+    ) -> dict[str, Any]:
+        return self._get(identifier, params={"scope": scope})
 
     def export(
         self,
@@ -34,10 +40,12 @@ class Breaches(SyncResource):
         *,
         relationships_created_after: str | None = None,
         relationships_created_before: str | None = None,
+        scope: IntelScope | None = None,
     ) -> dict[str, Any]:
         params = {
             "relationships_created_after": relationships_created_after,
             "relationships_created_before": relationships_created_before,
+            "scope": scope,
         }
         params = {k: v for k, v in params.items() if v is not None}
         return self._sub(identifier, "export", params=params)
@@ -111,8 +119,10 @@ class AsyncBreaches(AsyncResource):
             sort=sort, order=order, **kwargs,
         )
 
-    async def get(self, identifier: str) -> dict[str, Any]:
-        return await self._get(identifier)
+    async def get(
+        self, identifier: str, *, scope: IntelScope | None = None
+    ) -> dict[str, Any]:
+        return await self._get(identifier, params={"scope": scope})
 
     async def export(
         self,
@@ -120,10 +130,12 @@ class AsyncBreaches(AsyncResource):
         *,
         relationships_created_after: str | None = None,
         relationships_created_before: str | None = None,
+        scope: IntelScope | None = None,
     ) -> dict[str, Any]:
         params = {
             "relationships_created_after": relationships_created_after,
             "relationships_created_before": relationships_created_before,
+            "scope": scope,
         }
         params = {k: v for k, v in params.items() if v is not None}
         return await self._sub(identifier, "export", params=params)
