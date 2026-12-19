@@ -8,6 +8,7 @@ from urllib.parse import quote
 from malloryapi._types import PaginatedResponse
 from malloryapi.resources._base import (
     AsyncResource,
+    IntelScope,
     SyncResource,
     TrendingPeriod,
     _parse_paginated,
@@ -51,8 +52,40 @@ class ThreatActors(SyncResource):
         )
         return _parse_paginated(data)
 
-    def get(self, identifier: str) -> dict[str, Any]:
-        return self._get(identifier)
+    def get(
+        self,
+        identifier: str,
+        *,
+        require_unique: bool | None = None,
+        scope: IntelScope | None = None,
+    ) -> dict[str, Any]:
+        return self._get(
+            identifier, params={"require_unique": require_unique, "scope": scope}
+        )
+
+    def resolve(
+        self, identifier: str, *, scope: IntelScope | None = None
+    ) -> dict[str, Any]:
+        return self._http.get(
+            f"{self._path}/resolve",
+            params={"identifier": identifier, "scope": scope},
+        )
+
+    def attack_pattern_evidence(
+        self, evidence_uuid: str, *, scope: IntelScope | None = None
+    ) -> dict[str, Any]:
+        return self._http.get(
+            f"{self._path}/evidence/attack_patterns/{quote(evidence_uuid, safe='')}",
+            params={"scope": scope},
+        )
+
+    def exploitation_evidence(
+        self, evidence_uuid: str, *, scope: IntelScope | None = None
+    ) -> dict[str, Any]:
+        return self._http.get(
+            f"{self._path}/evidence/exploitations/{quote(evidence_uuid, safe='')}",
+            params={"scope": scope},
+        )
 
     def export(
         self,
@@ -247,8 +280,40 @@ class AsyncThreatActors(AsyncResource):
         )
         return _parse_paginated(data)
 
-    async def get(self, identifier: str) -> dict[str, Any]:
-        return await self._get(identifier)
+    async def get(
+        self,
+        identifier: str,
+        *,
+        require_unique: bool | None = None,
+        scope: IntelScope | None = None,
+    ) -> dict[str, Any]:
+        return await self._get(
+            identifier, params={"require_unique": require_unique, "scope": scope}
+        )
+
+    async def resolve(
+        self, identifier: str, *, scope: IntelScope | None = None
+    ) -> dict[str, Any]:
+        return await self._http.get(
+            f"{self._path}/resolve",
+            params={"identifier": identifier, "scope": scope},
+        )
+
+    async def attack_pattern_evidence(
+        self, evidence_uuid: str, *, scope: IntelScope | None = None
+    ) -> dict[str, Any]:
+        return await self._http.get(
+            f"{self._path}/evidence/attack_patterns/{quote(evidence_uuid, safe='')}",
+            params={"scope": scope},
+        )
+
+    async def exploitation_evidence(
+        self, evidence_uuid: str, *, scope: IntelScope | None = None
+    ) -> dict[str, Any]:
+        return await self._http.get(
+            f"{self._path}/evidence/exploitations/{quote(evidence_uuid, safe='')}",
+            params={"scope": scope},
+        )
 
     async def export(
         self,

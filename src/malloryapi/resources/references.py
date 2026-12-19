@@ -42,10 +42,14 @@ class References(SyncResource):
     def entities(self, identifier: str) -> Any:
         return self._sub(identifier, "entities")
 
-    def create(self, urls: list[str], *, submitter: Any = _OMIT) -> Any:
+    def create(
+        self, urls: list[str], *, submitter: Any = _OMIT, scope: Any = _OMIT
+    ) -> Any:
         data: dict[str, Any] = {"urls": urls}
         if submitter is not _OMIT:
             data["submitter"] = submitter
+        if scope is not _OMIT:
+            data["scope"] = scope
         return self._post(json=data)
 
     def threat_actors(self, identifier: str, **kwargs: Any) -> Any:
@@ -97,10 +101,14 @@ class AsyncReferences(AsyncResource):
     async def entities(self, identifier: str) -> Any:
         return await self._sub(identifier, "entities")
 
-    async def create(self, urls: list[str], *, submitter: Any = _OMIT) -> Any:
+    async def create(
+        self, urls: list[str], *, submitter: Any = _OMIT, scope: Any = _OMIT
+    ) -> Any:
         data: dict[str, Any] = {"urls": urls}
         if submitter is not _OMIT:
             data["submitter"] = submitter
+        if scope is not _OMIT:
+            data["scope"] = scope
         return await self._post(json=data)
 
     async def threat_actors(self, identifier: str, **kwargs: Any) -> Any:

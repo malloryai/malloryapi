@@ -77,6 +77,25 @@ class AttackPatterns(SyncResource):
             identifier, "malware/overview", params=kwargs
         )
 
+    def matrix(self) -> dict[str, Any]:
+        return self._http.get(f"{self._path}/matrix")
+
+    def similar(
+        self,
+        identifier: str,
+        *,
+        threshold: float | None = None,
+        offset: int = 0,
+        limit: int = 100,
+    ) -> PaginatedResponse:
+        return _parse_paginated(
+            self._sub(
+                identifier,
+                "similar",
+                params={"threshold": threshold, "offset": offset, "limit": limit},
+            )
+        )
+
 
 class AsyncAttackPatterns(AsyncResource):
     _path = "/attack_patterns"
@@ -148,4 +167,23 @@ class AsyncAttackPatterns(AsyncResource):
     ) -> Any:
         return await self._sub(
             identifier, "malware/overview", params=kwargs
+        )
+
+    async def matrix(self) -> dict[str, Any]:
+        return await self._http.get(f"{self._path}/matrix")
+
+    async def similar(
+        self,
+        identifier: str,
+        *,
+        threshold: float | None = None,
+        offset: int = 0,
+        limit: int = 100,
+    ) -> PaginatedResponse:
+        return _parse_paginated(
+            await self._sub(
+                identifier,
+                "similar",
+                params={"threshold": threshold, "offset": offset, "limit": limit},
+            )
         )
