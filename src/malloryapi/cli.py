@@ -72,6 +72,12 @@ RESOURCE_NAMES = [
     "profiles",
     "sightings",
     "vtpcs",
+    "defense_patterns",
+    "distro_packages",
+    "ingest_files",
+    "issues",
+    "saved_searches",
+    "selection",
     "user",
 ]
 

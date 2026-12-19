@@ -1,4 +1,4 @@
-"""The SDK must match the frozen public schema, except gaps on the worklist."""
+"""The SDK must match the frozen public schema, except gaps recorded as pending."""
 
 import json
 from pathlib import Path
@@ -24,7 +24,7 @@ def pending_issues() -> set[str]:
     }
 
 
-async def test_frozen_public_contract_matches_parity_worklist():
+async def test_frozen_public_contract_has_no_unlisted_gaps():
     spec = json.loads(DEFAULT_SCHEMA.read_text())
     pending = pending_issues()
     results = await check_contract(spec)
@@ -36,7 +36,7 @@ async def test_frozen_public_contract_matches_parity_worklist():
         actual = {issue_key(issue) for issue in result["issues"]}
         new = sorted(actual - pending)
         fixed = sorted(pending - actual)
-        assert not new, f"{result['client']}: SDK gaps not on the worklist:\n" + (
+        assert not new, f"{result['client']}: SDK gaps not recorded as pending:\n" + (
             "\n".join(new)
         )
         assert not fixed, (

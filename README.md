@@ -110,8 +110,10 @@ async with AsyncMalloryApi(api_key="sk-...") as client:
 | CVE inference | `client.vulnerable_configurations`, `client.vtpcs` | Product/version inference using either API route |
 
 The SDK exposes all 403 operations in the public OpenAPI snapshot captured on
-December 19, 2026, in both sync and async clients. Existing methods for routes
-omitted from the public schema remain available for compatibility.
+December 19, 2026, in both sync and async clients. Only an allowlisted set of
+verified hidden routes (health, exploited vulnerabilities, source
+statistics/creation, admin-only mutations) remains callable outside the public
+schema; dead routes were removed in 0.5.0.
 
 ### Query parameters and request bodies
 

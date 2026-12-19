@@ -1,7 +1,7 @@
 """Check SDK route and parameter coverage without sending network requests.
 
 Run: python scripts/check_openapi.py [--schema path/to/openapi.json]
-The default fixture is a compact snapshot of the public API, captured 2026-09-19.
+The default fixture is a compact snapshot of the public API, captured 2026-12-19.
 This checks transport contracts, not server-side validation of payload values.
 """
 

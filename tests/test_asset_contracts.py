@@ -1,4 +1,4 @@
-"""Focused contracts for asset matches and legacy inventory routes."""
+"""Focused contracts for asset matches."""
 
 from __future__ import annotations
 

@@ -28,6 +28,7 @@ CHECKS = [
         lambda c: c.ingest_files.format_example("trivy_json_v2"),
     ),
     ("saved_searches.schema", lambda c: c.saved_searches.schema()),
+    ("selection.fields", lambda c: c.selection.fields("observable")),
     ("issues.list", lambda c: c.issues.list(limit=1)),
     ("finding_definitions.summary", lambda c: c.finding_definitions.summary()),
 ]

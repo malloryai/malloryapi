@@ -15,12 +15,15 @@ from malloryapi.exceptions import (
     RateLimitError,
     ValidationError,
 )
+from malloryapi.resources._base import IngestScope, IntelScope
 
 __all__ = [
     "MalloryApi",
     "AsyncMalloryApi",
     "PaginatedResponse",
     "InferenceResponse",
+    "IntelScope",
+    "IngestScope",
     "paginate_sync",
     "paginate_async",
     "paginate_cursor_sync",
