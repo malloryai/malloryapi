@@ -5,9 +5,9 @@ from __future__ import annotations
 from typing import Any
 from urllib.parse import quote
 
-from malloryapi.resources._base import (
-    AsyncResource,
-    SyncResource,
+from malloryapi.resources.asset_exposure import (
+    AssetExposure,
+    AsyncAssetExposure,
 )
 
 
@@ -27,7 +27,7 @@ def _matched_assets_path(
     )
 
 
-class Assets(SyncResource):
+class Assets(AssetExposure):
     _path = "/assets"
 
     def live_catalog(self, *, plugins: list[str] | None = None) -> dict[str, Any]:
@@ -121,7 +121,7 @@ class Assets(SyncResource):
             f"{_matched_assets_path(entity_type, entity_uuid, source_table)}/schema"
         )
 
-class AsyncAssets(AsyncResource):
+class AsyncAssets(AsyncAssetExposure):
     _path = "/assets"
 
     async def live_catalog(

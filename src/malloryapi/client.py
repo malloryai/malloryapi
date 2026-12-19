@@ -22,7 +22,9 @@ from malloryapi.resources.content_chunks import (
     AsyncContentChunks,
     ContentChunks,
 )
+from malloryapi.resources.defense_patterns import AsyncDefensePatterns, DefensePatterns
 from malloryapi.resources.detections import AsyncDetections, Detections
+from malloryapi.resources.distro_packages import AsyncDistroPackages, DistroPackages
 from malloryapi.resources.exploitations import (
     AsyncExploitations,
     Exploitations,
@@ -43,10 +45,12 @@ from malloryapi.resources.geographies import (
     Geographies,
 )
 from malloryapi.resources.industries import AsyncIndustries, Industries
+from malloryapi.resources.ingest_files import AsyncIngestFiles, IngestFiles
 from malloryapi.resources.integrations import (
     AsyncIntegrations,
     Integrations,
 )
+from malloryapi.resources.issues import AsyncIssues, Issues
 from malloryapi.resources.malware import AsyncMalware, Malware
 from malloryapi.resources.malware_samples import (
     AsyncMalwareSampleAnalyses,
@@ -70,8 +74,10 @@ from malloryapi.resources.references import (
     AsyncReferences,
     References,
 )
+from malloryapi.resources.saved_searches import AsyncSavedSearches, SavedSearches
 from malloryapi.resources.schedules import AsyncSchedules, Schedules
 from malloryapi.resources.search import AsyncSearch, Search
+from malloryapi.resources.selection import AsyncSelection, Selection
 from malloryapi.resources.sightings import AsyncSightings, Sightings
 from malloryapi.resources.sources import AsyncSources, Sources
 from malloryapi.resources.stories import AsyncStories, Stories
@@ -145,12 +151,15 @@ class MalloryApi:
         self.breaches = Breaches(self._http)
         self.advisories = TechnologyProductAdvisories(self._http)
         self.weaknesses = Weaknesses(self._http)
+        self.defense_patterns = DefensePatterns(self._http)
+        self.distro_packages = DistroPackages(self._http)
 
         # Content
         self.stories = Stories(self._http)
         self.references = References(self._http)
         self.sources = Sources(self._http)
         self.content_chunks = ContentChunks(self._http)
+        self.ingest_files = IngestFiles(self._http)
 
         # Observables & Opinions
         self.observables = Observables(self._http)
@@ -159,6 +168,8 @@ class MalloryApi:
         # Analytics
         self.mentions = Mentions(self._http)
         self.search = Search(self._http)
+        self.saved_searches = SavedSearches(self._http)
+        self.selection = Selection(self._http)
 
         # Platform
         self.industries = Industries(self._http)
@@ -177,6 +188,7 @@ class MalloryApi:
         self.finding_definitions = FindingDefinitions(self._http)
         self.profiles = Profiles(self._http)
         self.sightings = Sightings(self._http)
+        self.issues = Issues(self._http)
 
         # Account
         self.user = User(self._http)
@@ -252,12 +264,15 @@ class AsyncMalloryApi:
         self.breaches = AsyncBreaches(self._http)
         self.advisories = AsyncTechnologyProductAdvisories(self._http)
         self.weaknesses = AsyncWeaknesses(self._http)
+        self.defense_patterns = AsyncDefensePatterns(self._http)
+        self.distro_packages = AsyncDistroPackages(self._http)
 
         # Content
         self.stories = AsyncStories(self._http)
         self.references = AsyncReferences(self._http)
         self.sources = AsyncSources(self._http)
         self.content_chunks = AsyncContentChunks(self._http)
+        self.ingest_files = AsyncIngestFiles(self._http)
 
         # Observables & Opinions
         self.observables = AsyncObservables(self._http)
@@ -266,6 +281,8 @@ class AsyncMalloryApi:
         # Analytics
         self.mentions = AsyncMentions(self._http)
         self.search = AsyncSearch(self._http)
+        self.saved_searches = AsyncSavedSearches(self._http)
+        self.selection = AsyncSelection(self._http)
 
         # Platform
         self.industries = AsyncIndustries(self._http)
@@ -284,6 +301,7 @@ class AsyncMalloryApi:
         self.finding_definitions = AsyncFindingDefinitions(self._http)
         self.profiles = AsyncProfiles(self._http)
         self.sightings = AsyncSightings(self._http)
+        self.issues = AsyncIssues(self._http)
 
         # Account
         self.user = AsyncUser(self._http)
