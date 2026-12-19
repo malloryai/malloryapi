@@ -1,0 +1,12 @@
+# Worklist for task-5-asset-exposure. Delete this file when the task is done.
+Missing operation: GET /v1/assets/issue-observations/{source_table}/schema
+Missing operation: GET /v1/assets/issues/{issue_uuid}/assets
+Missing operation: GET /v1/assets/issues/{issue_uuid}/timeline
+Missing operation: GET /v1/assets/matches/story/{story_uuid}/assets
+Missing operation: GET /v1/assets/packages/{software_package_uuid}/assets
+Missing operation: GET /v1/assets/packages/{software_package_uuid}/timeline
+Missing operation: GET /v1/assets/products/{technology_product_uuid}/assets
+Missing operation: GET /v1/assets/products/{technology_product_uuid}/timeline
+Missing operation: GET /v1/assets/vulnerabilities/{vulnerability_uuid}/assets
+Missing operation: GET /v1/assets/vulnerabilities/{vulnerability_uuid}/timeline
+Missing operation: POST /v1/assets/issue-observations/{source_table}/query

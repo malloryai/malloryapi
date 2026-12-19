@@ -1,0 +1,13 @@
+# Worklist for task-7-searches-issues. Delete this file when the task is done.
+Missing operation: DELETE /v1/saved-searches/{uuid}
+Missing operation: GET /v1/issues
+Missing operation: GET /v1/issues/{uuid}
+Missing operation: GET /v1/saved-searches
+Missing operation: GET /v1/saved-searches/schema
+Missing operation: GET /v1/saved-searches/{uuid}
+Missing operation: GET /v1/saved-searches/{uuid}/results
+Missing operation: GET /v1/selection/{entity_type}/fields
+Missing operation: PATCH /v1/saved-searches/{uuid}
+Missing operation: POST /v1/saved-searches
+Missing operation: POST /v1/saved-searches/preview
+Missing operation: POST /v1/selection/{entity_type}/validate

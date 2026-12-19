@@ -1,0 +1,28 @@
+# Worklist for task-4-assets-core. Delete this file when the task is done.
+Missing operation: DELETE /v1/assets/link-overrides/{override_uuid}
+Missing operation: GET /v1/assets
+Missing operation: GET /v1/assets/by-identifier
+Missing operation: GET /v1/assets/groups
+Missing operation: GET /v1/assets/link-overrides
+Missing operation: GET /v1/assets/live/plugins/{plugin}/tables/search
+Missing operation: GET /v1/assets/merge-status
+Missing operation: GET /v1/assets/tables
+Missing operation: GET /v1/assets/tables/{plugin}/{table}/schema
+Missing operation: GET /v1/assets/{asset_uuid}
+Missing operation: GET /v1/assets/{asset_uuid}/discovery
+Missing operation: GET /v1/assets/{asset_uuid}/issues
+Missing operation: GET /v1/assets/{asset_uuid}/issues/history
+Missing operation: GET /v1/assets/{asset_uuid}/merge-requests
+Missing operation: GET /v1/assets/{asset_uuid}/organizations
+Missing operation: GET /v1/assets/{asset_uuid}/packages
+Missing operation: GET /v1/assets/{asset_uuid}/packages/history
+Missing operation: GET /v1/assets/{asset_uuid}/products
+Missing operation: GET /v1/assets/{asset_uuid}/products/history
+Missing operation: GET /v1/assets/{asset_uuid}/vulnerabilities
+Missing operation: GET /v1/assets/{asset_uuid}/vulnerabilities/history
+Missing operation: PATCH /v1/assets/{asset_uuid}
+Missing operation: POST /v1/assets/link-overrides
+assets.live_catalog: query include_columns=False: expected ['false'], got []
+assets.live_catalog: query include_columns=True: expected ['true'], got []
+assets.live_catalog: query table_name_contains='audit value +&': expected ['audit value +&'], got []
+assets.live_catalog: query table_name_contains=None: expected [], got []

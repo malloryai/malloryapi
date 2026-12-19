@@ -1,0 +1,14 @@
+# Worklist for task-3-software. Delete this file when the task is done.
+Missing operation: GET /v1/distro-package-builds/{uuid}
+Missing operation: GET /v1/distro-package-builds/{uuid}/vulnerabilities
+Missing operation: GET /v1/distro-packages
+Missing operation: GET /v1/distro-packages/{uuid}
+Missing operation: GET /v1/distro-packages/{uuid}/builds
+Missing operation: GET /v1/distro-packages/{uuid}/vulnerabilities
+Missing operation: GET /v1/packages/openssf-license
+Missing operation: GET /v1/products/{identifier}/configurations
+Missing operation: POST /v1/distro-packages/search
+Missing operation: POST /v1/products/resolve
+extensions.get: query scope='all': expected ['all'], got []
+packages.get: query scope='all': expected ['all'], got []
+products.get: query scope='all': expected ['all'], got []

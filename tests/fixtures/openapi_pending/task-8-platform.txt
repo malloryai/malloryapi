@@ -1,0 +1,9 @@
+# Worklist for task-8-platform. Delete this file when the task is done.
+Missing operation: GET /v1/finding_definitions/meta/summary
+Missing operation: GET /v1/findings/metrics
+Missing operation: GET /v1/integrations/{integration_uuid}/sync-runs
+Missing operation: GET /v1/observables/export
+Missing operation: POST /v1/findings/{uuid}/retest
+Missing operation: POST /v1/observables/tags/bulk
+Missing operation: POST /v1/schedules/{schedule_uuid}/owner
+observables.replace_tags: query tag_match='exact': expected ['exact'], got []

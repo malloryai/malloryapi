@@ -1,0 +1,16 @@
+# Worklist for task-2-intel-actors. Delete this file when the task is done.
+Missing operation: GET /v1/actors/evidence/attack_patterns/{evidence_uuid}
+Missing operation: GET /v1/actors/evidence/exploitations/{evidence_uuid}
+Missing operation: GET /v1/actors/resolve
+Missing operation: GET /v1/attack_patterns/matrix
+Missing operation: GET /v1/attack_patterns/{identifier}/similar
+Missing operation: GET /v1/defense_patterns
+Missing operation: GET /v1/defense_patterns/{identifier}
+breaches.export: query scope='all': expected ['all'], got []
+breaches.get: query scope='all': expected ['all'], got []
+malware.get: query scope='all': expected ['all'], got []
+organizations.get: query scope='all': expected ['all'], got []
+references.create: JSON field scope not preserved
+threat_actors.get: query require_unique=False: expected ['false'], got []
+threat_actors.get: query require_unique=True: expected ['true'], got []
+threat_actors.get: query scope='all': expected ['all'], got []
