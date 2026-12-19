@@ -125,11 +125,15 @@ class SyncHttpClient:
         return _decode_response(response)
 
     def get_bytes(
-        self, path: str, params: dict[str, Any] | None = None,
+        self,
+        path: str,
+        params: dict[str, Any] | None = None,
+        headers: dict[str, str | None] | None = None,
     ) -> bytes:
         """Download content unchanged, including JSON artifact files."""
+        extra = {k: v for k, v in (headers or {}).items() if v is not None}
         response = self._client.get(
-            path, params=_clean_params(params), headers={"Accept": "*/*"}
+            path, params=_clean_params(params), headers={"Accept": "*/*", **extra}
         )
         if not response.is_success:
             _handle_error_response(response)
@@ -214,11 +218,15 @@ class AsyncHttpClient:
         return _decode_response(response)
 
     async def get_bytes(
-        self, path: str, params: dict[str, Any] | None = None,
+        self,
+        path: str,
+        params: dict[str, Any] | None = None,
+        headers: dict[str, str | None] | None = None,
     ) -> bytes:
         """Download content unchanged, including JSON artifact files."""
+        extra = {k: v for k, v in (headers or {}).items() if v is not None}
         response = await self._client.get(
-            path, params=_clean_params(params), headers={"Accept": "*/*"}
+            path, params=_clean_params(params), headers={"Accept": "*/*", **extra}
         )
         if not response.is_success:
             _handle_error_response(response)
