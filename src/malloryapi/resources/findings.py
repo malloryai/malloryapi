@@ -133,6 +133,29 @@ class Findings(SyncResource):
             f"{quote(finding_uuid, safe='')}"
         )
 
+    def metrics(
+        self,
+        *,
+        from_: str,
+        to: str,
+        interval: str | None = None,
+        severity: str | None = None,
+        **kwargs: Any,
+    ) -> dict[str, Any]:
+        return self._http.get(
+            f"{self._path}/metrics",
+            params={
+                "from": from_,
+                "to": to,
+                "interval": interval,
+                "severity": severity,
+                **kwargs,
+            },
+        )
+
+    def retest(self, uuid: str) -> dict[str, Any]:
+        return self._post(f"{self._path}/{quote(uuid, safe='')}/retest")
+
 
 class AsyncFindings(AsyncResource):
     _path = "/findings"
@@ -261,3 +284,26 @@ class AsyncFindings(AsyncResource):
             f"{self._path}/tickets/{quote(uuid, safe='')}/findings/"
             f"{quote(finding_uuid, safe='')}"
         )
+
+    async def metrics(
+        self,
+        *,
+        from_: str,
+        to: str,
+        interval: str | None = None,
+        severity: str | None = None,
+        **kwargs: Any,
+    ) -> dict[str, Any]:
+        return await self._http.get(
+            f"{self._path}/metrics",
+            params={
+                "from": from_,
+                "to": to,
+                "interval": interval,
+                "severity": severity,
+                **kwargs,
+            },
+        )
+
+    async def retest(self, uuid: str) -> dict[str, Any]:
+        return await self._post(f"{self._path}/{quote(uuid, safe='')}/retest")
