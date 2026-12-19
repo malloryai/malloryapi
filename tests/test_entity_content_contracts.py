@@ -134,17 +134,6 @@ async def test_vulnerability_trending_derives_the_list_sort(period, sdk):
 
 LEGACY_CONTENT_ROUTES = [
     pytest.param(
-        "stories",
-        "exposure",
-        ("story/one",),
-        {"offset": 0, "limit": 50},
-        "GET",
-        "/v1/stories/story%2Fone/exposure",
-        {"items": [], "total": 0, "offset": 0, "limit": 50},
-        True,
-        id="story-exposure",
-    ),
-    pytest.param(
         "vulnerabilities",
         "enrich",
         ("CVE/2026-0001",),

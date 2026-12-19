@@ -32,19 +32,8 @@ class Opinions(SyncResource):
             scope=scope, **kwargs,
         )
 
-    def create(self, data: dict[str, Any]) -> dict[str, Any]:
-        return self._post(json=data)
-
     def get(self, uuid: str) -> dict[str, Any]:
         return self._get(uuid)
-
-    def update(
-        self, uuid: str, data: dict[str, Any]
-    ) -> dict[str, Any]:
-        return self._patch(uuid, json=data)
-
-    def delete(self, uuid: str) -> Any:
-        return self._delete(uuid)
 
     def grouped(
         self,
@@ -92,19 +81,8 @@ class AsyncOpinions(AsyncResource):
             scope=scope, **kwargs,
         )
 
-    async def create(self, data: dict[str, Any]) -> dict[str, Any]:
-        return await self._post(json=data)
-
     async def get(self, uuid: str) -> dict[str, Any]:
         return await self._get(uuid)
-
-    async def update(
-        self, uuid: str, data: dict[str, Any]
-    ) -> dict[str, Any]:
-        return await self._patch(uuid, json=data)
-
-    async def delete(self, uuid: str) -> Any:
-        return await self._delete(uuid)
 
     async def grouped(
         self,

@@ -36,9 +36,6 @@ class References(SyncResource):
             **kwargs,
         )
 
-    def labels(self) -> Any:
-        return self._http.get(f"{self._path}/labels")
-
     def get(self, identifier: str) -> dict[str, Any]:
         return self._get(identifier)
 
@@ -93,9 +90,6 @@ class AsyncReferences(AsyncResource):
             filter=filter,
             **kwargs,
         )
-
-    async def labels(self) -> Any:
-        return await self._http.get(f"{self._path}/labels")
 
     async def get(self, identifier: str) -> dict[str, Any]:
         return await self._get(identifier)

@@ -22,10 +22,6 @@ from malloryapi.resources.content_chunks import (
     AsyncContentChunks,
     ContentChunks,
 )
-from malloryapi.resources.detection_signatures import (
-    AsyncDetectionSignatures,
-    DetectionSignatures,
-)
 from malloryapi.resources.detections import AsyncDetections, Detections
 from malloryapi.resources.exploitations import (
     AsyncExploitations,
@@ -147,7 +143,6 @@ class MalloryApi:
         self.products = Products(self._http)
         self.attack_patterns = AttackPatterns(self._http)
         self.breaches = Breaches(self._http)
-        self.detection_signatures = DetectionSignatures(self._http)
         self.advisories = TechnologyProductAdvisories(self._http)
         self.weaknesses = Weaknesses(self._http)
 
@@ -255,7 +250,6 @@ class AsyncMalloryApi:
         self.products = AsyncProducts(self._http)
         self.attack_patterns = AsyncAttackPatterns(self._http)
         self.breaches = AsyncBreaches(self._http)
-        self.detection_signatures = AsyncDetectionSignatures(self._http)
         self.advisories = AsyncTechnologyProductAdvisories(self._http)
         self.weaknesses = AsyncWeaknesses(self._http)
 

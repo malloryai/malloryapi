@@ -6,15 +6,28 @@ from typing import Any
 from urllib.parse import quote
 
 from malloryapi._types import PaginatedResponse
-from malloryapi.resources._base import _parse_paginated
-from malloryapi.resources.detection_signatures import (
-    AsyncDetectionSignatures,
-    DetectionSignatures,
-)
+from malloryapi.resources._base import AsyncResource, SyncResource, _parse_paginated
 
 
-class Detections(DetectionSignatures):
+class Detections(SyncResource):
     _path = "/detections"
+
+    def list(
+        self,
+        *,
+        offset: int = 0,
+        limit: int = 100,
+        sort: str | None = None,
+        order: str | None = None,
+        **kwargs: Any,
+    ) -> PaginatedResponse:
+        return self._list(
+            offset=offset, limit=limit,
+            sort=sort, order=order, **kwargs,
+        )
+
+    def get(self, identifier: str) -> dict[str, Any]:
+        return self._get(identifier)
 
     def revisions(
         self,
@@ -49,8 +62,25 @@ class Detections(DetectionSignatures):
         )
 
 
-class AsyncDetections(AsyncDetectionSignatures):
+class AsyncDetections(AsyncResource):
     _path = "/detections"
+
+    async def list(
+        self,
+        *,
+        offset: int = 0,
+        limit: int = 100,
+        sort: str | None = None,
+        order: str | None = None,
+        **kwargs: Any,
+    ) -> PaginatedResponse:
+        return await self._list(
+            offset=offset, limit=limit,
+            sort=sort, order=order, **kwargs,
+        )
+
+    async def get(self, identifier: str) -> dict[str, Any]:
+        return await self._get(identifier)
 
     async def revisions(
         self,

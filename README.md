@@ -69,7 +69,6 @@ async with AsyncMalloryApi(api_key="sk-...") as client:
 | Attack Patterns      | `client.attack_patterns`      | `list`, `get`, `trending`, `mentions`, `threat_actors`, `malware`                                    |
 | Breaches             | `client.breaches`             | `list`, `get`, `organizations`                                                                       |
 | Detections           | `client.detections` | `list`, `get`, `revisions`, `content`, `download` |
-| Detection Signatures (legacy) | `client.detection_signatures` | `list`, `get`                                                                                        |
 | Advisories           | `client.advisories`           | `list`, `get`, `export`, `products`, `vulnerabilities`                                               |
 | Weaknesses           | `client.weaknesses`           | `list`, `get`                                                                                        |
 
@@ -78,7 +77,7 @@ async with AsyncMalloryApi(api_key="sk-...") as client:
 | Resource       | Accessor                | Key Methods                                                                       |
 | -------------- | ----------------------- | --------------------------------------------------------------------------------- |
 | Stories        | `client.stories`        | `list`, `get`, `topics`, `references`, `events`, `similar`, `entities`, `export`  |
-| References     | `client.references`     | `list`, `get`, `create`, `labels`, `entities`, `threat_actors`, `vulnerabilities` |
+| References     | `client.references`     | `list`, `get`, `create`, `entities`, `threat_actors`, `vulnerabilities` |
 | Sources        | `client.sources`        | `list`, `statistics`                                                              |
 | Content Chunks | `client.content_chunks` | `list`, `get`, `search`                                                           |
 
@@ -128,8 +127,7 @@ matches = client.assets.list_matches(limit=20)
 
 `client.detections` uses the current `/detections` API. Detection relationships
 are available through `.detections(identifier, ...)` on vulnerabilities, threat
-actors, malware, and attack patterns. The older `detection_signatures` methods
-remain available for servers exposing those legacy routes.
+actors, malware, and attack patterns.
 
 ```python
 from pathlib import Path

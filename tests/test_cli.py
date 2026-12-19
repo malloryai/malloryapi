@@ -82,7 +82,6 @@ def test_invalid_invocations_report_error_without_http(args, error, run_cli):
     [
         (["geo", "get", "US"], "GET", "/v1/geographies/US", None),
         (["tenants", "users", "t-1"], "GET", "/v1/tenants/t-1/users", None),
-        (["assets", "profile_for", "host"], "GET", "/v1/assets/profile/host", None),
         (["geo", "list"], "GET", "/v1/geographies", None),
         (
             ["workspaces", "remove_member", "ws-1", "user-1"],

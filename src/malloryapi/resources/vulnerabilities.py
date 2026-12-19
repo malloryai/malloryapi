@@ -123,9 +123,6 @@ class Vulnerabilities(SyncResource):
     def configurations(self, identifier: str, **kwargs: Any) -> Any:
         return self._sub(identifier, "configurations", params=kwargs)
 
-    def detection_signatures(self, identifier: str, **kwargs: Any) -> Any:
-        return self._sub(identifier, "detection_signatures", params=kwargs)
-
     def exploits(self, identifier: str, **kwargs: Any) -> Any:
         return self._sub(identifier, "exploits", params=kwargs)
 
@@ -147,9 +144,6 @@ class Vulnerabilities(SyncResource):
 
     def observables(self, identifier: str, **kwargs: Any) -> Any:
         return self._sub(identifier, "observables", params=kwargs)
-
-    def used_by_malware(self, identifier: str, **kwargs: Any) -> Any:
-        return self._sub(identifier, "used_by_malware", params=kwargs)
 
     def malware(self, identifier: str, **kwargs: Any) -> Any:
         return self._sub(identifier, "malware", params=kwargs)
@@ -279,9 +273,6 @@ class AsyncVulnerabilities(AsyncResource):
     async def configurations(self, identifier: str, **kwargs: Any) -> Any:
         return await self._sub(identifier, "configurations", params=kwargs)
 
-    async def detection_signatures(self, identifier: str, **kwargs: Any) -> Any:
-        return await self._sub(identifier, "detection_signatures", params=kwargs)
-
     async def exploits(self, identifier: str, **kwargs: Any) -> Any:
         return await self._sub(identifier, "exploits", params=kwargs)
 
@@ -303,9 +294,6 @@ class AsyncVulnerabilities(AsyncResource):
 
     async def observables(self, identifier: str, **kwargs: Any) -> Any:
         return await self._sub(identifier, "observables", params=kwargs)
-
-    async def used_by_malware(self, identifier: str, **kwargs: Any) -> Any:
-        return await self._sub(identifier, "used_by_malware", params=kwargs)
 
     async def malware(self, identifier: str, **kwargs: Any) -> Any:
         return await self._sub(identifier, "malware", params=kwargs)
