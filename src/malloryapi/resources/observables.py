@@ -120,11 +120,43 @@ class Observables(SyncResource):
     def tags(self, uuid: str) -> dict[str, Any]:
         return self._sub(uuid, "tags")
 
-    def replace_tags(self, uuid: str, tags: list[str]) -> dict[str, Any]:
+    def replace_tags(
+        self, uuid: str, tags: list[str], *, tag_match: str | None = None
+    ) -> dict[str, Any]:
         return self._http.put(
             f"{self._path}/{quote(uuid, safe='')}/tags",
             json={"tags": tags},
+            params={"tag_match": tag_match},
         )
+
+    def export(
+        self,
+        *,
+        format: str | None = None,
+        tag: list[str] | None = None,
+        tag_match: str | None = None,
+        tenant_tags: bool | None = None,
+        if_none_match: str | None = None,
+    ) -> bytes:
+        """Download your tagged observables as raw bytes.
+
+        ``format`` is ``jsonl`` (default), ``csv`` or ``stix``. Pass a previous
+        ETag as ``if_none_match``; an unchanged export answers 304, which raises
+        ``APIError``.
+        """
+        return self._http.get_bytes(
+            f"{self._path}/export",
+            params={
+                "format": format,
+                "tag": tag,
+                "tag_match": tag_match,
+                "tenant_tags": tenant_tags,
+            },
+            headers={"If-None-Match": if_none_match},
+        )
+
+    def bulk_tag(self, data: dict[str, Any]) -> dict[str, Any]:
+        return self._post(f"{self._path}/tags/bulk", json=data)
 
     def opinions(
         self,
@@ -287,11 +319,43 @@ class AsyncObservables(AsyncResource):
     async def tags(self, uuid: str) -> dict[str, Any]:
         return await self._sub(uuid, "tags")
 
-    async def replace_tags(self, uuid: str, tags: list[str]) -> dict[str, Any]:
+    async def replace_tags(
+        self, uuid: str, tags: list[str], *, tag_match: str | None = None
+    ) -> dict[str, Any]:
         return await self._http.put(
             f"{self._path}/{quote(uuid, safe='')}/tags",
             json={"tags": tags},
+            params={"tag_match": tag_match},
         )
+
+    async def export(
+        self,
+        *,
+        format: str | None = None,
+        tag: list[str] | None = None,
+        tag_match: str | None = None,
+        tenant_tags: bool | None = None,
+        if_none_match: str | None = None,
+    ) -> bytes:
+        """Download your tagged observables as raw bytes.
+
+        ``format`` is ``jsonl`` (default), ``csv`` or ``stix``. Pass a previous
+        ETag as ``if_none_match``; an unchanged export answers 304, which raises
+        ``APIError``.
+        """
+        return await self._http.get_bytes(
+            f"{self._path}/export",
+            params={
+                "format": format,
+                "tag": tag,
+                "tag_match": tag_match,
+                "tenant_tags": tenant_tags,
+            },
+            headers={"If-None-Match": if_none_match},
+        )
+
+    async def bulk_tag(self, data: dict[str, Any]) -> dict[str, Any]:
+        return await self._post(f"{self._path}/tags/bulk", json=data)
 
     async def opinions(
         self,
