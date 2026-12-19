@@ -7,7 +7,8 @@ from urllib.parse import quote
 import httpx
 import pytest
 
-from scripts.check_openapi import check_client
+from malloryapi import MalloryApi
+from scripts.check_openapi import HIDDEN_ROUTES, check_client, normalize
 
 
 @pytest.fixture
@@ -223,3 +224,30 @@ async def test_checker_validates_header_parameters(drop_header):
         assert any("header Idempotency-Key" in issue for issue in result["issues"])
     else:
         assert result["issues"] == []
+
+
+def test_literal_ingest_format_routes_share_one_template():
+    assert (
+        normalize("/v1/ingest-files/formats/trivy_json_v2/example")
+        == normalize("/v1/ingest-files/formats/AUDITFORMAT_NAME/example")
+        == "/v1/ingest-files/formats/{}/example"
+    )
+    assert normalize("/v1/ingest-files/formats") == "/v1/ingest-files/formats"
+
+
+def test_health_is_an_allowlisted_hidden_route():
+    assert ("GET", "/v1/health") in HIDDEN_ROUTES
+
+
+async def test_unpublished_routes_are_reported_only_when_requested():
+    spec = {"paths": {}, "components": {"schemas": {}}}
+
+    quiet = await check_client(spec, MalloryApi)
+    loud = await check_client(spec, MalloryApi, report_unpublished=True)
+
+    assert not any(i.startswith("Unpublished route:") for i in quiet["issues"])
+    unpublished = [i for i in loud["issues"] if i.startswith("Unpublished route:")]
+    assert "Unpublished route: vulnerabilities.get GET /v1/vulnerabilities/{}" in (
+        unpublished
+    )
+    assert not any(" GET /v1/health" in i for i in unpublished)
