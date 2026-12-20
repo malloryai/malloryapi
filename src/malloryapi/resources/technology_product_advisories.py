@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from malloryapi._types import PaginatedResponse
-from malloryapi.resources._base import AsyncResource, SyncResource
+from malloryapi.resources._base import AsyncResource, IntelScope, SyncResource
 
 
 class TechnologyProductAdvisories(SyncResource):
@@ -28,11 +28,13 @@ class TechnologyProductAdvisories(SyncResource):
             **kwargs,
         )
 
-    def get(self, identifier: str) -> dict[str, Any]:
-        return self._get(identifier)
+    def get(
+        self, identifier: str, *, scope: IntelScope | None = None
+    ) -> dict[str, Any]:
+        return self._get(identifier, params={"scope": scope})
 
-    def sources(self) -> Any:
-        return self._http.get(f"{self._path}/sources")
+    def sources(self, *, scope: IntelScope | None = None) -> Any:
+        return self._http.get(f"{self._path}/sources", params={"scope": scope})
 
     def export(
         self,
@@ -79,11 +81,15 @@ class AsyncTechnologyProductAdvisories(AsyncResource):
             **kwargs,
         )
 
-    async def get(self, identifier: str) -> dict[str, Any]:
-        return await self._get(identifier)
+    async def get(
+        self, identifier: str, *, scope: IntelScope | None = None
+    ) -> dict[str, Any]:
+        return await self._get(identifier, params={"scope": scope})
 
-    async def sources(self) -> Any:
-        return await self._http.get(f"{self._path}/sources")
+    async def sources(self, *, scope: IntelScope | None = None) -> Any:
+        return await self._http.get(
+            f"{self._path}/sources", params={"scope": scope}
+        )
 
     async def export(
         self,

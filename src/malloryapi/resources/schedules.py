@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import Any
+from urllib.parse import quote
 
 from malloryapi._types import PaginatedResponse
 from malloryapi.resources._base import (
@@ -59,6 +60,9 @@ class Schedules(SyncResource):
         )
         return _parse_paginated(data)
 
+    def take_ownership(self, schedule_uuid: str) -> dict[str, Any]:
+        return self._post(f"{self._path}/{quote(schedule_uuid, safe='')}/owner")
+
 
 class AsyncSchedules(AsyncResource):
     _path = "/schedules"
@@ -106,3 +110,6 @@ class AsyncSchedules(AsyncResource):
             params={"offset": offset, "limit": limit, **kwargs},
         )
         return _parse_paginated(data)
+
+    async def take_ownership(self, schedule_uuid: str) -> dict[str, Any]:
+        return await self._post(f"{self._path}/{quote(schedule_uuid, safe='')}/owner")

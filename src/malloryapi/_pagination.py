@@ -58,3 +58,40 @@ async def paginate_async(
         offset += limit
         if not page.has_more:
             break
+
+
+def paginate_cursor_sync(
+    fetch: Callable[..., Any], limit: int | None = None, **kwargs: Any
+) -> Iterator[dict[str, Any]]:
+    """Yield all items from a cursor-paginated endpoint (``next_cursor``).
+
+    Usage::
+
+        for issue in paginate_cursor_sync(client.assets.issues, asset_uuid=uuid):
+            print(issue["name"])
+    """
+    cursor = None
+    while True:
+        page = fetch(limit=limit, cursor=cursor, **kwargs)
+        yield from page.items
+        # An empty page may still carry a cursor; stop only when the cursor is
+        # absent or repeats (which would otherwise loop forever).
+        next_cursor = page.metadata.get("next_cursor")
+        if not next_cursor or next_cursor == cursor:
+            break
+        cursor = next_cursor
+
+
+async def paginate_cursor_async(
+    fetch: Callable[..., Any], limit: int | None = None, **kwargs: Any
+) -> AsyncIterator[dict[str, Any]]:
+    """Async variant of :func:`paginate_cursor_sync`."""
+    cursor = None
+    while True:
+        page = await fetch(limit=limit, cursor=cursor, **kwargs)
+        for item in page.items:
+            yield item
+        next_cursor = page.metadata.get("next_cursor")
+        if not next_cursor or next_cursor == cursor:
+            break
+        cursor = next_cursor

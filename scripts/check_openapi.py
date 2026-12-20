@@ -1,7 +1,7 @@
 """Check SDK route and parameter coverage without sending network requests.
 
 Run: python scripts/check_openapi.py [--schema path/to/openapi.json]
-The default fixture is a compact snapshot of the public API, captured 2026-09-19.
+The default fixture is a compact snapshot of the public API, captured 2026-12-19.
 This checks transport contracts, not server-side validation of payload values.
 """
 
@@ -100,8 +100,45 @@ def required_args(fn: Any) -> dict:
     return args
 
 
+# Literal spec routes served by one generic SDK method each.
+LITERAL_FAMILIES = [
+    (
+        re.compile(r"^/v1/ingest-files/formats/[^/{}]+/(example|schema)$"),
+        r"/v1/ingest-files/formats/{}/\1",
+    ),
+]
+
+# Routes the SDK may call although the public schema omits them. Add a route
+# only after verifying it is live with an API key; never to silence a 404.
+HIDDEN_ROUTES = {
+    ("GET", "/v1/health"),
+    ("GET", "/v1/vulnerabilities/exploited"),
+    ("GET", "/v1/sources/{}/statistics"),
+    ("POST", "/v1/sources"),
+    # Admin-only mutations (not in the public schema; not probed).
+    ("DELETE", "/v1/actors/{}"),
+    ("POST", "/v1/actors/{}/enrich"),
+    ("DELETE", "/v1/breaches/{}"),
+    ("DELETE", "/v1/exploits/{}"),
+    ("POST", "/v1/exploits/{}/enrich"),
+    ("DELETE", "/v1/malware/{}"),
+    ("POST", "/v1/malware/{}/enrich"),
+    ("DELETE", "/v1/organizations/{}"),
+    ("POST", "/v1/organizations/{}/enrich"),
+    ("DELETE", "/v1/products/{}"),
+    ("PATCH", "/v1/products/{}"),
+    ("POST", "/v1/products/{}/enrich"),
+    ("DELETE", "/v1/stories/{}"),
+    ("DELETE", "/v1/vulnerabilities/{}"),
+    ("POST", "/v1/vulnerabilities/{}/enrich"),
+}
+
+
 def normalize(path: str) -> str:
-    return re.sub(r"AUDIT[A-Z_]+|\{[^}]+\}", "{}", path)
+    path = re.sub(r"AUDIT[A-Z_]+|\{[^}]+\}", "{}", path)
+    for pattern, template in LITERAL_FAMILIES:
+        path = pattern.sub(template, path)
+    return path
 
 
 def operations(spec: dict) -> dict:
@@ -170,9 +207,13 @@ async def probe(method: BoundMethod, arguments: dict, captured: list) -> tuple:
     return request, error
 
 
-async def discover_methods(client: Any, expected: dict, captured: list) -> tuple:
-    """Match outgoing baseline requests to public operations; retain legacy methods."""
-    routes = {(verb, normalize(path)): (verb, path) for verb, path in expected}
+async def discover_methods(
+    client: Any, expected: dict, captured: list, report_unpublished: bool = False
+) -> tuple:
+    """Match outgoing baseline requests to public operations."""
+    routes: dict[tuple, list[tuple]] = {}
+    for verb, path in expected:
+        routes.setdefault((verb, normalize(path)), []).append((verb, path))
     covered, issues = {}, []
     resources = [("client", client)] + [
         (name, obj) for name, obj in vars(client).items() if not name.startswith("_")
@@ -193,14 +234,57 @@ async def discover_methods(client: Any, expected: dict, captured: list) -> tuple
             if request is None:
                 issues.append(f"{method_name}: cannot build request: {error}")
                 continue
-            key = routes.get((request.method, normalize(request.url.path)))
-            if key is not None:
+            route = (request.method, normalize(request.url.path))
+            keys = routes.get(route)
+            if keys:
                 if error:
                     issues.append(f"{method_name}: {error}")
-                covered.setdefault(
-                    key, BoundMethod(method_name, fn, arguments, request)
-                )
+                for key in keys:
+                    covered.setdefault(
+                        key, BoundMethod(method_name, fn, arguments, request)
+                    )
+            elif report_unpublished and route not in HIDDEN_ROUTES:
+                issues.append(f"Unpublished route: {method_name} {route[0]} {route[1]}")
     return covered, issues
+
+
+async def check_literal_route(
+    method: BoundMethod, key: tuple, captured: list
+) -> list[str]:
+    """Verify a generic method reaches this literal route when given its name.
+
+    Literal routes (e.g. ``formats/trivy_json_v2/example``) normalize to one
+    template, so route matching alone would accept a method that always calls
+    the wrong literal. Substitute the literal segment and compare paths.
+    """
+    expected = key[1].split("/")
+    baseline = method.baseline.url.path.split("/")
+    diffs = [
+        i
+        for i, (want, got) in enumerate(zip(expected, baseline))
+        if want != got
+    ]
+    if len(expected) != len(baseline) or len(diffs) > 1:
+        return [f"{method.name}: cannot map literal route {' '.join(key)}"]
+    if not diffs:
+        return []
+    index = diffs[0]
+    argument = next(
+        (arg for arg, value in method.arguments.items() if value == baseline[index]),
+        None,
+    )
+    if argument is None:
+        return [f"{method.name}: literal route {' '.join(key)} not substituted"]
+    request, error = await invoke(
+        method.call, {**method.arguments, argument: expected[index]}, captured
+    )
+    actual = (request.method, request.url.path) if request else None
+    if error or actual != key:
+        return [
+            f"{method.name}: literal route {' '.join(key)} not reached; "
+            f"got {actual!r}; {error}"
+        ]
+    return []
 
 
 async def check_path_parameter(
@@ -334,7 +418,9 @@ async def check_body(
     return issues
 
 
-async def check_client(spec: dict, client_cls: type) -> dict:
+async def check_client(
+    spec: dict, client_cls: type, report_unpublished: bool = False
+) -> dict:
     expected = operations(spec)
     captured: list[httpx.Request] = []
 
@@ -359,12 +445,16 @@ async def check_client(spec: dict, client_cls: type) -> dict:
         api_key="offline-contract-check", transport=httpx.MockTransport(handler)
     )
     try:
-        covered, issues = await discover_methods(client, expected, captured)
+        covered, issues = await discover_methods(
+            client, expected, captured, report_unpublished
+        )
         for key, operation in expected.items():
             if key not in covered:
                 issues.append(f"Missing operation: {' '.join(key)}")
                 continue
             method = covered[key]
+            if normalize(key[1]) != key[1] and "{" not in key[1]:
+                issues.extend(await check_literal_route(method, key, captured))
             issues.extend(
                 await check_parameters(method, key, operation, spec, captured)
             )
@@ -392,7 +482,10 @@ async def check_client(spec: dict, client_cls: type) -> dict:
 
 
 async def check_contract(spec: dict) -> list[dict]:
-    return [await check_client(spec, cls) for cls in (MalloryApi, AsyncMalloryApi)]
+    return [
+        await check_client(spec, cls, report_unpublished=True)
+        for cls in (MalloryApi, AsyncMalloryApi)
+    ]
 
 
 def main() -> int:

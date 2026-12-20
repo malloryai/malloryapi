@@ -60,26 +60,28 @@ async with AsyncMalloryApi(api_key="sk-...") as client:
 | Resource             | Accessor                      | Key Methods                                                                                          |
 | -------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------- |
 | Vulnerabilities      | `client.vulnerabilities`      | `list`, `get`, `trending`, `exploited`, `export`, `exploits`, `mentions`, `products`, `observables`  |
-| Threat Actors        | `client.threat_actors`        | `list`, `get`, `trending`, `export`, `mentions`, `observables`, `attack_patterns`                    |
+| Threat Actors        | `client.threat_actors`        | `list`, `get`, `resolve`, `trending`, `export`, `similar`, `mentions`, `observables`, `attack_patterns`, `malware`, `target_industries`, `source_geographies`, `enrich` |
 | Malware              | `client.malware`              | `list`, `get`, `trending`, `export`, `mentions`, `observables`, `vulnerabilities`, `attack_patterns` |
 | Exploits             | `client.exploits`             | `list`, `get`, `export`, `vulnerabilities`                                                           |
 | Exploitations        | `client.exploitations`        | `list`, `get`                                                                                        |
 | Organizations        | `client.organizations`        | `list`, `get`, `trending`, `export`, `mentions`, `products`, `breaches`                              |
-| Products             | `client.products`             | `list`, `get`, `trending`, `search`, `export`, `advisories`, `mentions`                              |
-| Attack Patterns      | `client.attack_patterns`      | `list`, `get`, `trending`, `mentions`, `threat_actors`, `malware`                                    |
+| Products             | `client.products`             | `list`, `get`, `resolve`, `trending`, `search`, `configurations`, `export`, `similar`, `advisories`, `mentions`, `update`, `enrich` |
+| Attack Patterns      | `client.attack_patterns`      | `list`, `get`, `trending`, `matrix`, `similar`, `mentions`, `threat_actors`, `malware`               |
 | Breaches             | `client.breaches`             | `list`, `get`, `organizations`                                                                       |
 | Detections           | `client.detections` | `list`, `get`, `revisions`, `content`, `download` |
-| Detection Signatures (legacy) | `client.detection_signatures` | `list`, `get`                                                                                        |
 | Advisories           | `client.advisories`           | `list`, `get`, `export`, `products`, `vulnerabilities`                                               |
 | Weaknesses           | `client.weaknesses`           | `list`, `get`                                                                                        |
+| Defense Patterns     | `client.defense_patterns`     | `list`, `get`                                                                                        |
+| Distro Packages      | `client.distro_packages`      | `list`, `get`, `search`, `builds`, `build`, `vulnerabilities`, `build_vulnerabilities`               |
+| Packages             | `client.packages`             | `list`, `get`, `search`, `openssf_license`, `compromises`, `configurations`, `mentions`              |
 
 ### Content
 
 | Resource       | Accessor                | Key Methods                                                                       |
 | -------------- | ----------------------- | --------------------------------------------------------------------------------- |
 | Stories        | `client.stories`        | `list`, `get`, `topics`, `references`, `events`, `similar`, `entities`, `export`  |
-| References     | `client.references`     | `list`, `get`, `create`, `labels`, `entities`, `threat_actors`, `vulnerabilities` |
-| Sources        | `client.sources`        | `list`, `statistics`                                                              |
+| References     | `client.references`     | `list`, `get`, `create`, `entities`, `threat_actors`, `vulnerabilities` |
+| Sources        | `client.sources`        | `list`, `create`, `statistics`, `scan_config`, `imports`, `submit_import`, `product_instances` |
 | Content Chunks | `client.content_chunks` | `list`, `get`, `search`                                                           |
 
 ### Analytics
@@ -93,17 +95,25 @@ async with AsyncMalloryApi(api_key="sk-...") as client:
 
 | Resource | Accessor | Use |
 | --- | --- | --- |
-| Findings and tickets | `client.findings` | Findings, bulk updates, ticket connections and linked findings |
-| Finding definitions | `client.finding_definitions` | List, create, get, update and delete definitions |
+| Findings and tickets | `client.findings` | Findings, `batch_update`, `tickets`, `ticket_connections`, `attach_findings`, `metrics`, `retest` |
+| Finding definitions | `client.finding_definitions` | List, create, get, update and delete definitions, plus `summary` |
 | Profiles | `client.profiles` | Profile CRUD, entities and topics |
 | Sightings | `client.sightings` | List, create and bulk-create sightings |
-| Assets | `client.assets` | Live catalog, match summaries and matched-asset queries |
-| Observables | `client.observables` | Observable CRUD, entities, opinions, tags and enrichment-provider metadata |
+| Assets | `client.assets` | `list`, `get`, `set_tags`, `by_identifier`, `groups`, per-asset `issues`, `packages`, `products`, `vulnerabilities` (and `*_history`), `tables`, `live_catalog`, match summaries and matched-asset queries |
+| Observables | `client.observables` | Observable CRUD, entities, opinions, tags, `bulk_tag`, `export`, and `enrichment_providers`, `sources`, `tag_options` metadata |
+| Integrations | `client.integrations` | CRUD, `capabilities`, `schemas`, `run_action`, `sync_runs` |
+| Schedules | `client.schedules` | CRUD, `executions`, `take_ownership` |
+| Issues | `client.issues` | `list`, `get` |
+| Saved searches | `client.saved_searches` | CRUD, `preview`, `schema`, `results` |
+| Selection | `client.selection` | `fields`, `validate` |
+| Ingest files | `client.ingest_files` | `formats`, `format_example`, `format_schema`, `cleanup` |
 | CVE inference | `client.vulnerable_configurations`, `client.vtpcs` | Product/version inference using either API route |
 
-The SDK exposes all 269 operations in the public OpenAPI snapshot captured on
-September 19, 2026, in both sync and async clients. Existing methods for routes
-omitted from the public schema remain available for compatibility.
+The SDK exposes all 403 operations in the public OpenAPI snapshot captured on
+December 19, 2026, in both sync and async clients. Only an allowlisted set of
+verified hidden routes (health, exploited vulnerabilities, source
+statistics/creation, admin-only mutations) remains callable outside the public
+schema; dead routes were removed in 0.5.0.
 
 ### Query parameters and request bodies
 
@@ -124,12 +134,20 @@ findings = client.findings.list(limit=20)
 matches = client.assets.list_matches(limit=20)
 ```
 
+### Tenant scope
+
+Most detail endpoints accept `scope`: `"all"` (default: global intel plus your
+tenant's), `"global"`, or `"tenant"` (403 without a tenant).
+
+```python
+client.vulnerabilities.get("CVE-2024-3400", scope="tenant")
+```
+
 ### Detections, packages, and malware samples
 
 `client.detections` uses the current `/detections` API. Detection relationships
 are available through `.detections(identifier, ...)` on vulnerabilities, threat
-actors, malware, and attack patterns. The older `detection_signatures` methods
-remain available for servers exposing those legacy routes.
+actors, malware, and attack patterns.
 
 ```python
 from pathlib import Path
@@ -237,6 +255,19 @@ async for vuln in paginate_async(client.vulnerabilities.list):
 Auto-pagination requires a positive `limit` and stops on an empty page or the
 last page reported by the API.
 
+### Cursor pagination
+
+Asset inventory and saved-search results use `next_cursor`:
+
+```python
+from malloryapi import paginate_cursor_sync
+
+for issue in paginate_cursor_sync(client.assets.issues, asset_uuid=uuid):
+    print(issue["name"])
+```
+
+`paginate_cursor_async` is the async equivalent.
+
 ## Trending
 
 Entities with trending support accept a `period` parameter (`"1d"`, `"7d"`, or `"30d"`):
@@ -290,8 +321,8 @@ malloryapi references create --urls https://example.com/report --param submitter
 python -m pytest -q
 python -m ruff check src/ tests/ scripts/
 python scripts/check_openapi.py
-# Compare with a separately downloaded current schema:
-python scripts/check_openapi.py --schema /path/to/openapi.json
+# Refresh the frozen fixture from the live public schema:
+python scripts/snapshot_openapi.py
 ```
 
 The contract check uses an HTTP mock transport, so it sends no API requests.

@@ -25,7 +25,6 @@ RESOURCE_ALIASES: dict[str, str] = {
     "actors": "threat_actors",
     "orgs": "organizations",
     "chunks": "content_chunks",
-    "sigs": "detection_signatures",
     "aps": "attack_patterns",
     "pkgs": "packages",
     "geo": "geographies",
@@ -42,7 +41,6 @@ RESOURCE_NAMES = [
     "products",
     "attack_patterns",
     "breaches",
-    "detection_signatures",
     "detections",
     "malware_samples",
     "malware_sample_analyses",
@@ -74,6 +72,12 @@ RESOURCE_NAMES = [
     "profiles",
     "sightings",
     "vtpcs",
+    "defense_patterns",
+    "distro_packages",
+    "ingest_files",
+    "issues",
+    "saved_searches",
+    "selection",
     "user",
 ]
 

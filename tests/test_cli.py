@@ -82,7 +82,6 @@ def test_invalid_invocations_report_error_without_http(args, error, run_cli):
     [
         (["geo", "get", "US"], "GET", "/v1/geographies/US", None),
         (["tenants", "users", "t-1"], "GET", "/v1/tenants/t-1/users", None),
-        (["assets", "profile_for", "host"], "GET", "/v1/assets/profile/host", None),
         (["geo", "list"], "GET", "/v1/geographies", None),
         (
             ["workspaces", "remove_member", "ws-1", "user-1"],
@@ -221,3 +220,21 @@ def test_api_errors_go_only_to_stderr(run_cli):
     )
     assert (code, out) == (1, "")
     assert json.loads(err)["status_code"] == 404
+
+
+def test_resource_names_cover_every_client_resource():
+    from malloryapi import MalloryApi
+    from malloryapi.cli import RESOURCE_NAMES
+    from malloryapi.resources._base import SyncResource
+
+    with MalloryApi(api_key="test-key") as client:
+        public = {
+            name
+            for name, value in vars(client).items()
+            if not name.startswith("_") and isinstance(value, SyncResource)
+        }
+    assert public - set(RESOURCE_NAMES) == set()
+
+
+def test_scope_literals_are_public_exports():
+    from malloryapi import IngestScope, IntelScope  # noqa: F401

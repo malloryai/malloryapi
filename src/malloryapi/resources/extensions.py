@@ -7,6 +7,7 @@ from typing import Any
 from malloryapi._types import PaginatedResponse
 from malloryapi.resources._base import (
     AsyncResource,
+    IntelScope,
     SyncResource,
     _parse_paginated,
 )
@@ -34,8 +35,10 @@ class Extensions(SyncResource):
             **kwargs,
         )
 
-    def get(self, identifier: str) -> dict[str, Any]:
-        return self._get(identifier)
+    def get(
+        self, identifier: str, *, scope: IntelScope | None = None
+    ) -> dict[str, Any]:
+        return self._get(identifier, params={"scope": scope})
 
     def configurations(
         self,
@@ -104,8 +107,10 @@ class AsyncExtensions(AsyncResource):
             **kwargs,
         )
 
-    async def get(self, identifier: str) -> dict[str, Any]:
-        return await self._get(identifier)
+    async def get(
+        self, identifier: str, *, scope: IntelScope | None = None
+    ) -> dict[str, Any]:
+        return await self._get(identifier, params={"scope": scope})
 
     async def configurations(
         self,

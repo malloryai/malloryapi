@@ -27,7 +27,13 @@ class PaginatedResponse:
 
     @property
     def has_more(self) -> bool:
-        """Whether there are more pages available."""
+        """Whether there are more pages available.
+
+        Cursor-paged responses carry ``next_cursor`` instead of reliable
+        ``offset``/``limit``/``total`` values, so the cursor decides.
+        """
+        if "next_cursor" in self.metadata:
+            return bool(self.metadata["next_cursor"])
         return self.offset + self.limit < self.total
 
 

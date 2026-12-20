@@ -9,6 +9,7 @@ from malloryapi._types import PaginatedResponse
 from malloryapi.resources._base import (
     AsyncResource,
     SyncResource,
+    _parse_paginated,
 )
 
 
@@ -58,6 +59,13 @@ class Integrations(SyncResource):
             json=data,
         )
 
+    def sync_runs(
+        self, integration_uuid: str, *, limit: int | None = None
+    ) -> PaginatedResponse:
+        return _parse_paginated(
+            self._sub(integration_uuid, "sync-runs", params={"limit": limit})
+        )
+
 
 class AsyncIntegrations(AsyncResource):
     _path = "/integrations"
@@ -105,4 +113,11 @@ class AsyncIntegrations(AsyncResource):
             f"{self._path}/{quote(integration_uuid, safe='')}"
             f"/actions/{quote(action, safe='')}",
             json=data,
+        )
+
+    async def sync_runs(
+        self, integration_uuid: str, *, limit: int | None = None
+    ) -> PaginatedResponse:
+        return _parse_paginated(
+            await self._sub(integration_uuid, "sync-runs", params={"limit": limit})
         )

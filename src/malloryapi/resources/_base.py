@@ -9,6 +9,8 @@ from malloryapi._http import AsyncHttpClient, SyncHttpClient
 from malloryapi._types import InferenceResponse, PaginatedResponse
 
 TrendingPeriod = Literal["1d", "7d", "30d"]
+IntelScope = Literal["all", "global", "tenant"]
+IngestScope = Literal["tenant", "global"]
 
 
 class SyncResource:
@@ -31,8 +33,12 @@ class SyncResource:
         data = self._http.get(self._path, params=merged)
         return _parse_paginated(data)
 
-    def _get(self, identifier: str) -> dict[str, Any]:
-        return self._http.get(f"{self._path}/{quote(identifier, safe='')}")
+    def _get(
+        self, identifier: str, params: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
+        return self._http.get(
+            f"{self._path}/{quote(identifier, safe='')}", params=params
+        )
 
     def _sub(
         self,
@@ -94,8 +100,12 @@ class AsyncResource:
         data = await self._http.get(self._path, params=merged)
         return _parse_paginated(data)
 
-    async def _get(self, identifier: str) -> dict[str, Any]:
-        return await self._http.get(f"{self._path}/{quote(identifier, safe='')}")
+    async def _get(
+        self, identifier: str, params: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
+        return await self._http.get(
+            f"{self._path}/{quote(identifier, safe='')}", params=params
+        )
 
     async def _sub(
         self,
@@ -172,11 +182,15 @@ def _parse_paginated(
                 "limit",
             }
         }
-        limit = data.get("limit", 100) if is_paginated else total
+        limit = data.get("limit") if is_paginated else total
+        if limit is None:
+            limit = 100
+        # Cursor-paged responses may send "offset": null.
+        offset = data.get("offset") or 0
         return PaginatedResponse(
             items=items,
             total=total,
-            offset=data.get("offset", 0),
+            offset=offset,
             limit=limit,
             metadata=metadata,
         )

@@ -7,7 +7,8 @@ from urllib.parse import quote
 import httpx
 import pytest
 
-from scripts.check_openapi import check_client
+from malloryapi import MalloryApi
+from scripts.check_openapi import HIDDEN_ROUTES, check_client, normalize
 
 
 @pytest.fixture
@@ -223,3 +224,70 @@ async def test_checker_validates_header_parameters(drop_header):
         assert any("header Idempotency-Key" in issue for issue in result["issues"])
     else:
         assert result["issues"] == []
+
+
+def test_literal_ingest_format_routes_share_one_template():
+    assert (
+        normalize("/v1/ingest-files/formats/trivy_json_v2/example")
+        == normalize("/v1/ingest-files/formats/AUDITFORMAT_NAME/example")
+        == "/v1/ingest-files/formats/{}/example"
+    )
+    assert normalize("/v1/ingest-files/formats") == "/v1/ingest-files/formats"
+
+
+def test_health_is_an_allowlisted_hidden_route():
+    assert ("GET", "/v1/health") in HIDDEN_ROUTES
+
+
+async def test_unpublished_routes_are_reported_only_when_requested():
+    spec = {"paths": {}, "components": {"schemas": {}}}
+
+    quiet = await check_client(spec, MalloryApi)
+    loud = await check_client(spec, MalloryApi, report_unpublished=True)
+
+    assert not any(i.startswith("Unpublished route:") for i in quiet["issues"])
+    unpublished = [i for i in loud["issues"] if i.startswith("Unpublished route:")]
+    assert "Unpublished route: vulnerabilities.get GET /v1/vulnerabilities/{}" in (
+        unpublished
+    )
+    assert not any(" GET /v1/health" in i for i in unpublished)
+
+
+@pytest.mark.parametrize("wrong", [False, True])
+async def test_checker_verifies_each_literal_format_route(wrong):
+    ok = {"responses": {"200": {"description": "ok"}}}
+    spec = {
+        "paths": {
+            "/v1/ingest-files/formats/trivy_json_v2/example": {"get": ok},
+            "/v1/ingest-files/formats/nessus_xml/example": {"get": ok},
+        },
+        "components": {"schemas": {}},
+    }
+
+    class Formats:
+        def __init__(self, http):
+            self._http = http
+
+        def example(self, format_name):
+            name = "wrong" if wrong else quote(format_name, safe="")
+            return self._http.get(f"/v1/ingest-files/formats/{name}/example").json()
+
+    class Client:
+        def __init__(self, *, api_key, transport):
+            self._http = httpx.Client(
+                base_url="https://example.test", transport=transport
+            )
+            self.formats = Formats(self._http)
+
+        def close(self):
+            self._http.close()
+
+    issues = (await check_client(spec, Client))["issues"]
+
+    if wrong:
+        assert any(
+            "literal route GET /v1/ingest-files/formats/trivy_json_v2/example" in i
+            for i in issues
+        )
+    else:
+        assert issues == []

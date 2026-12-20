@@ -55,6 +55,9 @@ class FindingDefinitions(SyncResource):
     def delete(self, slug: str) -> Any:
         return self._http.delete(f"{self._path}/{quote(slug, safe='')}")
 
+    def summary(self) -> dict[str, Any]:
+        return self._http.get(f"{self._path}/meta/summary")
+
 
 class AsyncFindingDefinitions(AsyncResource):
     _path = "/finding_definitions"
@@ -101,3 +104,6 @@ class AsyncFindingDefinitions(AsyncResource):
 
     async def delete(self, slug: str) -> Any:
         return await self._http.delete(f"{self._path}/{quote(slug, safe='')}")
+
+    async def summary(self) -> dict[str, Any]:
+        return await self._http.get(f"{self._path}/meta/summary")
