@@ -54,3 +54,48 @@ async def test_get_sends_scope_only_when_given(sdk):
     sdk.respond(json={"uuid": "v"})
     await sdk.call(sdk.client.vulnerabilities._get, "CVE-1", params={"scope": "tenant"})
     assert sdk.requests[-1].url.params["scope"] == "tenant"
+
+
+def test_cursor_iteration_continues_past_empty_page():
+    pages = {
+        None: PaginatedResponse(items=[], metadata={"next_cursor": "c2"}),
+        "c2": PaginatedResponse(items=[{"n": 2}], metadata={"next_cursor": None}),
+    }
+
+    items = list(paginate_cursor_sync(lambda *, limit, cursor: pages[cursor]))
+
+    assert items == [{"n": 2}]
+
+
+async def test_async_cursor_iteration_stops_on_repeated_cursor():
+    calls = []
+
+    async def fetch(*, limit=None, cursor=None):
+        calls.append(cursor)
+        return PaginatedResponse(items=[], metadata={"next_cursor": "same"})
+
+    items = [item async for item in paginate_cursor_async(fetch)]
+
+    assert items == [] and calls == [None, "same"]
+
+
+def test_cursor_page_with_null_offset_reports_has_more():
+    from malloryapi.resources._base import _parse_paginated
+
+    page = _parse_paginated(
+        {"items": [{"n": 1}], "offset": None, "limit": None, "next_cursor": "c2"}
+    )
+
+    assert (page.offset, page.limit) == (0, 100)
+    assert page.has_more is True
+
+
+def test_has_more_follows_next_cursor_without_total():
+    from malloryapi.resources._base import _parse_paginated
+
+    # merge_requests: up to 50 items, a cursor, no total/offset/limit.
+    more = _parse_paginated({"items": [{}] * 50, "next_cursor": "c2"})
+    last = _parse_paginated({"items": [{}] * 3, "next_cursor": None})
+
+    assert more.has_more is True
+    assert last.has_more is False

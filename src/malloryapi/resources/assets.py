@@ -90,7 +90,7 @@ class Assets(AssetExposure):
             )
         )
 
-    def discovery(self, asset_uuid: str) -> dict[str, Any]:
+    def discovery(self, asset_uuid: str) -> dict[str, Any] | None:
         return self._sub(asset_uuid, "discovery")
 
     def organizations(self, asset_uuid: str) -> PaginatedResponse:
@@ -405,7 +405,7 @@ class AsyncAssets(AsyncAssetExposure):
             )
         )
 
-    async def discovery(self, asset_uuid: str) -> dict[str, Any]:
+    async def discovery(self, asset_uuid: str) -> dict[str, Any] | None:
         return await self._sub(asset_uuid, "discovery")
 
     async def organizations(self, asset_uuid: str) -> PaginatedResponse:

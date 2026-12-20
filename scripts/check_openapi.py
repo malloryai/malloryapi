@@ -248,6 +248,45 @@ async def discover_methods(
     return covered, issues
 
 
+async def check_literal_route(
+    method: BoundMethod, key: tuple, captured: list
+) -> list[str]:
+    """Verify a generic method reaches this literal route when given its name.
+
+    Literal routes (e.g. ``formats/trivy_json_v2/example``) normalize to one
+    template, so route matching alone would accept a method that always calls
+    the wrong literal. Substitute the literal segment and compare paths.
+    """
+    expected = key[1].split("/")
+    baseline = method.baseline.url.path.split("/")
+    diffs = [
+        i
+        for i, (want, got) in enumerate(zip(expected, baseline))
+        if want != got
+    ]
+    if len(expected) != len(baseline) or len(diffs) > 1:
+        return [f"{method.name}: cannot map literal route {' '.join(key)}"]
+    if not diffs:
+        return []
+    index = diffs[0]
+    argument = next(
+        (arg for arg, value in method.arguments.items() if value == baseline[index]),
+        None,
+    )
+    if argument is None:
+        return [f"{method.name}: literal route {' '.join(key)} not substituted"]
+    request, error = await invoke(
+        method.call, {**method.arguments, argument: expected[index]}, captured
+    )
+    actual = (request.method, request.url.path) if request else None
+    if error or actual != key:
+        return [
+            f"{method.name}: literal route {' '.join(key)} not reached; "
+            f"got {actual!r}; {error}"
+        ]
+    return []
+
+
 async def check_path_parameter(
     method: BoundMethod, key: tuple, name: str, captured: list
 ) -> list[str]:
@@ -414,6 +453,8 @@ async def check_client(
                 issues.append(f"Missing operation: {' '.join(key)}")
                 continue
             method = covered[key]
+            if normalize(key[1]) != key[1] and "{" not in key[1]:
+                issues.extend(await check_literal_route(method, key, captured))
             issues.extend(
                 await check_parameters(method, key, operation, spec, captured)
             )

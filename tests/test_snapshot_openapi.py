@@ -55,3 +55,18 @@ def test_compact_drops_metadata_but_keeps_field_names():
             }
         },
     }
+
+
+def test_compact_keeps_instance_values_verbatim():
+    node = {
+        "description": "drop",
+        "const": {"description": "keep"},
+        "enum": [{"summary": "keep"}, "x"],
+        "default": {"example": "keep"},
+    }
+
+    assert compact(node) == {
+        "const": {"description": "keep"},
+        "enum": [{"summary": "keep"}, "x"],
+        "default": {"example": "keep"},
+    }

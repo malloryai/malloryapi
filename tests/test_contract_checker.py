@@ -251,3 +251,43 @@ async def test_unpublished_routes_are_reported_only_when_requested():
         unpublished
     )
     assert not any(" GET /v1/health" in i for i in unpublished)
+
+
+@pytest.mark.parametrize("wrong", [False, True])
+async def test_checker_verifies_each_literal_format_route(wrong):
+    ok = {"responses": {"200": {"description": "ok"}}}
+    spec = {
+        "paths": {
+            "/v1/ingest-files/formats/trivy_json_v2/example": {"get": ok},
+            "/v1/ingest-files/formats/nessus_xml/example": {"get": ok},
+        },
+        "components": {"schemas": {}},
+    }
+
+    class Formats:
+        def __init__(self, http):
+            self._http = http
+
+        def example(self, format_name):
+            name = "wrong" if wrong else quote(format_name, safe="")
+            return self._http.get(f"/v1/ingest-files/formats/{name}/example").json()
+
+    class Client:
+        def __init__(self, *, api_key, transport):
+            self._http = httpx.Client(
+                base_url="https://example.test", transport=transport
+            )
+            self.formats = Formats(self._http)
+
+        def close(self):
+            self._http.close()
+
+    issues = (await check_client(spec, Client))["issues"]
+
+    if wrong:
+        assert any(
+            "literal route GET /v1/ingest-files/formats/trivy_json_v2/example" in i
+            for i in issues
+        )
+    else:
+        assert issues == []

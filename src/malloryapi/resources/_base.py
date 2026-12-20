@@ -182,11 +182,15 @@ def _parse_paginated(
                 "limit",
             }
         }
-        limit = data.get("limit", 100) if is_paginated else total
+        limit = data.get("limit") if is_paginated else total
+        if limit is None:
+            limit = 100
+        # Cursor-paged responses may send "offset": null.
+        offset = data.get("offset") or 0
         return PaginatedResponse(
             items=items,
             total=total,
-            offset=data.get("offset", 0),
+            offset=offset,
             limit=limit,
             metadata=metadata,
         )

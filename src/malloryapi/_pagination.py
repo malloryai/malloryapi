@@ -74,9 +74,12 @@ def paginate_cursor_sync(
     while True:
         page = fetch(limit=limit, cursor=cursor, **kwargs)
         yield from page.items
-        cursor = page.metadata.get("next_cursor")
-        if not cursor or not page.items:
+        # An empty page may still carry a cursor; stop only when the cursor is
+        # absent or repeats (which would otherwise loop forever).
+        next_cursor = page.metadata.get("next_cursor")
+        if not next_cursor or next_cursor == cursor:
             break
+        cursor = next_cursor
 
 
 async def paginate_cursor_async(
@@ -88,6 +91,7 @@ async def paginate_cursor_async(
         page = await fetch(limit=limit, cursor=cursor, **kwargs)
         for item in page.items:
             yield item
-        cursor = page.metadata.get("next_cursor")
-        if not cursor or not page.items:
+        next_cursor = page.metadata.get("next_cursor")
+        if not next_cursor or next_cursor == cursor:
             break
+        cursor = next_cursor
